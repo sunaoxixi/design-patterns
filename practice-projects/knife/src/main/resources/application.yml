@@ -1,0 +1,150 @@
+# spring settings
+spring:
+  application:
+    name: microwind.knife
+
+  profiles:
+    active: dev
+
+  mvc:
+    throw-exception-if-no-handler-found: true
+
+  # Thymeleaf config
+  thymeleaf:
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    encoding: UTF-8
+    cache: false
+
+  # Spring Boot level
+  logging:
+    level:
+      root: INFO
+      org.springframework: DEBUG
+
+    file:
+      name: logs/app.log
+      path: logs
+
+  # H2 config (commented out)
+  # datasource:
+  #   url: jdbc:h2:mem:orderdb
+  #   driverClassName: org.h2.Driver
+  #   username: sa
+  #   password:
+  #   #spring.h2.console.enabled: true
+  #   #spring.h2.console.path: /h2-console
+
+  # "always" means that schema.sql will be executed during startup.
+  sql:
+    # init:
+      # mode: always
+      # schema-locations: classpath:schema.sql
+
+  # JPA config
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    hibernate:
+      ddl-auto: validate
+
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+#    date-format: "yyyy-MM-dd HH:mm:ss"
+#    time-zone: Asia/Shanghai
+
+  # MySQL - Order database (Primary)
+  order:
+    datasource:
+#      jdbc-url: ${spring.order.datasource.jdbc-url}
+#      username: ${spring.order.datasource.username}
+#      password: ${spring.order.datasource.password}
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      minimum-idle: 5
+      maximum-pool-size: 20
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      auto-commit: true
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      connection-init-sql: SELECT 1
+      pool-name: OrderDB-Pool
+
+  # MySQL - User database (Secondary)
+  user:
+    datasource:
+#      jdbc-url: ${spring.user.datasource.jdbc-url}
+#      username: ${spring.user.datasource.username}
+#      password: ${spring.user.datasource.password}
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      minimum-idle: 5
+      maximum-pool-size: 20
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      auto-commit: true
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      connection-init-sql: SELECT 1
+      pool-name: UserDB-Pool
+
+  # PostgreSQL - API Auth database (Third)
+  apiauth:
+    datasource:
+#      jdbc-url: ${spring.apiauth.datasource.jdbc-url}
+#      username: ${spring.apiauth.datasource.username}
+#      password: ${spring.apiauth.datasource.password}
+      driver-class-name: org.postgresql.Driver
+      minimum-idle: 3
+      maximum-pool-size: 10
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      auto-commit: true
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      connection-init-sql: SELECT 1
+      pool-name: ApiAuthDB-Pool
+
+  wechat:
+    mp:
+      app-id: 你的公众号APPID
+      app-secret: 你的公众号APPSECRET
+      token: 你的令牌（用于服务器配置）
+      aes-key: 消息加解密密钥
+      domain: 你的域名
+  catv:
+    config-file: classpath:dedicated-ip-ranges.yml
+
+# 签名配置
+sign:
+  # 配置模式是 database 还是 本地file
+  config-mode: database
+  # 采用jpa还是jdbc来操作数据库
+  repository-type: jdbc
+  # 动态盐值生成路径
+  dynamic-salt-generate-path: "/api/sign/dynamic-salt-generate"
+  # 签名生成路径
+  sign-generate-path: "/api/sign/generate"
+  # 需要缓存请求体的路径模式列表（使用 Ant 风格路径模式）
+  # 只有这些路径的请求才会被 CachedBodyFilter 缓存 body
+  cached-body-path-patterns:
+    - "/api/**"  # 缓存所有 /api/ 下的请求
+#    - "/api/admin/**"  # 示例：只缓存支付相关请求
+#    - "/api/order/**"    # 示例：只缓存订单相关请求
+  # 动态盐值配置
+  dynamic-salt:
+    # 动态盐值有效期（毫秒），默认24小时
+    ttl: 86400000
+    # 是否使用数据库校验动态盐值，如为true则每次生成都存入数据库，如为false则仅通过算法校验
+#    validate-from-database: true
+  # 签名配置
+  signature:
+    # 签名有效期（毫秒），默认30分钟
+    ttl: 1800000
+    # 默认是否使用参数签名（默认 false）
+    # false: 签名计算不包含请求参数（使用 SHA-256 算法）
+    # true: 签名计算包含请求参数（使用 SM3 算法）
+    default-with-params: false
